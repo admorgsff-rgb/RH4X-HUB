@@ -1,0 +1,57 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "RH4X-SCRPT - HUB TPS",
+   LoadingTitle = "RH4X-SCRPT - HUB TPS",
+   LoadingSubtitle = "BY: RH4X",
+})
+
+local Tab = Window:CreateTab("Reach", 4483362458)
+
+local ReachEnabled = false
+local ReachSize = 25 
+local LocalPlayer = game:GetService("Players").LocalPlayer
+
+Tab:CreateToggle({
+   Name = "Active Reach",
+   CurrentValue = false,
+   Callback = function(Value)
+      ReachEnabled = Value
+   end,
+})
+
+Tab:CreateSlider({
+   Name = "Regular Reach (Alcance bola)",
+   Range = {5, 50},
+   Increment = 1,
+   CurrentValue = 25,
+   Callback = function(Value)
+      ReachSize = Value
+   end,
+})
+
+-- Lógica de magnitude e firetouchinterest (Silent Reach)
+game:GetService("RunService").Heartbeat:Connect(function()
+    if ReachEnabled and LocalPlayer.Character then
+        local ball = workspace:FindFirstChild("TPSSystem") and workspace.TPSSystem:FindFirstChild("TPS")
+        
+        if ball and ball:IsA("BasePart") then
+            local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                local distance = (hrp.Position - ball.Position).Magnitude
+                
+                if distance <= ReachSize then
+                    -- Simula o toque nas pernas/pés sem mudar o tamanho da bola para evitar o kick
+                    for _, part in pairs(LocalPlayer.Character:GetChildren()) do
+                        if part.Name == "Right Leg" or part.Name == "Left Leg" or 
+                           part.Name == "RightFoot" or part.Name == "LeftFoot" then
+                            
+                            firetouchinterest(part, ball, 0) -- Encosta
+                            firetouchinterest(part, ball, 1) -- Solta
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
